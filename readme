@@ -1,0 +1,113 @@
+# 🎮 Modpack Bot
+
+Bot de Discord para gerenciar submissões colaborativas de mods no Modrinth.
+
+## Estrutura do projeto
+
+```
+modpack-bot/
+├── bot.py           # Entrypoint e classe do bot
+├── database.py      # Camada SQLite (aiosqlite)
+├── modrinth.py      # Cliente da API do Modrinth
+├── cogs/
+│   ├── admin.py     # Comandos de administrador
+│   └── submissao.py # Comandos de usuários
+├── requirements.txt
+└── config.json      # Criado automaticamente na 1ª execução
+```
+
+## Requisitos
+
+- Python 3.11+
+- Conta no [Discord Developer Portal](https://discord.com/developers/applications)
+
+## Configuração
+
+### 1. Criar o bot no Discord
+
+1. Acesse o [Discord Developer Portal](https://discord.com/developers/applications)
+2. Crie uma nova aplicação e vá em **Bot**
+3. Copie o **Token**
+4. Em **OAuth2 → URL Generator**, selecione os escopos:
+   - `bot`
+   - `applications.commands`
+5. Em **Bot Permissions**, selecione:
+   - `Send Messages`
+   - `Embed Links`
+   - `Read Message History`
+6. Use a URL gerada para adicionar o bot ao servidor
+
+### 2. Instalar dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configurar o token
+
+Execute o bot uma vez para gerar o `config.json`:
+
+```bash
+python bot.py
+```
+
+Edite `config.json` e insira seu token:
+
+```json
+{
+  "token": "SEU_TOKEN_AQUI"
+}
+```
+
+### 4. Executar
+
+```bash
+python bot.py
+```
+
+---
+
+## Comandos
+
+### 👑 Administrador
+
+| Comando | Descrição |
+|---|---|
+| `/configurar-modpack` | Define versão do MC, modloader, limite e canal |
+| `/abrir-submissao` | Abre o período de submissão com anúncio no canal |
+| `/fechar-submissao` | Encerra as submissões |
+| `/ver-config` | Exibe a configuração atual |
+| `/listar-mods` | Lista todos os mods submetidos |
+| `/limpar-submissoes` | Remove todas as submissões (com confirmação) |
+
+### 👤 Usuários
+
+| Comando | Descrição |
+|---|---|
+| `/submeter-mod` | Submete um mod via link/slug do Modrinth |
+| `/meus-mods` | Lista seus mods submetidos |
+| `/remover-mod` | Remove um dos seus mods |
+
+---
+
+## Fluxo de uso
+
+```
+1. Admin usa /configurar-modpack
+         ↓
+2. Admin usa /abrir-submissao  →  anúncio no canal
+         ↓
+3. Usuários usam /submeter-mod  →  bot valida no Modrinth
+         ↓
+4. Admin usa /fechar-submissao  →  resumo final
+         ↓
+5. Admin usa /listar-mods para ver tudo
+```
+
+## Segurança
+
+- **Apenas links do Modrinth são aceitos** — zero uploads de `.jar` direto
+- **Validação de hash**: a API do Modrinth já retorna SHA-512 por versão
+- **Slugs sanitizados**: regex antes de qualquer requisição de rede
+- **Rate limiting**: respeitado via timeout e erros HTTP 429
+- **Deduplicação** por `project_id`, não por nome
